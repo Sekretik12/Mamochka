@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>Квест для мамы</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #FFF8F5;
+      color: #5C1D3A;
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+      background: rgba(255, 248, 245, 0.7);
+      backdrop-filter: blur(2px);
+      border-radius: 48px;
+      padding: 30px 28px;
+      box-shadow: 0 20px 40px rgba(92, 29, 58, 0.10), 0 8px 20px rgba(212, 175, 55, 0.15);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .step {
+      display: none;
+      flex-direction: column;
+      gap: 24px;
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    .step.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: translateY(18px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    h1, h2, h3 {
+      color: #5C1D3A;
+      letter-spacing: -0.01em;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    h2 {
+      font-size: 2.0rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .step p, .step .text-block {
+      font-size: 1.5rem;
+      line-height: 1.5;
+      color: #3e1a2b;
+    }
+
+    .btn {
+      background: transparent;
+      border: 3px solid #D4AF37;
+      color: #5C1D3A;
+      padding: 18px 32px;
+      border-radius: 60px;
+      font-size: 1.8rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      transition: all 0.25s ease;
+      box-shadow: 0 6px 0 #b8942a;
+      background: white;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-width: 200px;
+      touch-action: manipulation;
+      user-select: none;
+      box-shadow: 0 8px 0 #b8942a, 0 8px 20px rgba(212, 175, 55, 0.2);
+    }
+
+    .btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 #b8942a;
+    }
+
+    .btn-primary {
+      background: #D4AF37;
+      color: #FFF8F5;
+      border-color: #D4AF37;
+      box-shadow: 0 8px 0 #a6832a;
+    }
+
+    .btn-primary:active {
+      box-shadow: 0 4px 0 #a6832a;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 #b8942a;
+      pointer-events: none;
+    }
+
+    .btn-success {
+      background: #2a7a4b;
+      border-color: #1f5f39;
+      color: white;
+      box-shadow: 0 8px 0 #1a4d2e;
+    }
+
+    .btn-success:active {
+      box-shadow: 0 4px 0 #1a4d2e;
+    }
+
+    .btn-danger {
+      background: #b13e3e;
+      border-color: #8f2e2e;
+      color: white;
+      box-shadow: 0 8px 0 #6f2424;
+    }
+
+    .card-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      justify-content: center;
+      margin: 16px 0;
+    }
+
+    .card {
+      background: #fffcf9;
+      border: 3px solid #e6d3c9;
+      border-radius: 40px;
+      padding: 20px 24px;
+      font-size: 1.8rem;
+      font-weight: 500;
+      color: #5C1D3A;
+      box-shadow: 0 8px 0 #ddd0c5;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      flex: 1 0 auto;
+      min-width: 130px;
+      text-align: center;
+      background: #FFF8F5;
+    }
+
+    .card:active {
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 #ddd0c5;
+    }
+
+    .card.selected {
+      background: #D4AF37;
+      border-color: #b8942a;
+      color: #FFF8F5;
+      box-shadow: 0 8px 0 #a6832a;
+      transform: scale(0.98);
+    }
+
+    .card.correct {
+      background: #2a7a4b;
+      border-color: #1f5f39;
+      color: white;
+      box-shadow: 0 8px 0 #1a4d2e;
+    }
+
+    .card.wrong {
+      background: #b13e3e;
+      border-color: #8f2e2e;
+      color: white;
+      box-shadow: 0 8px 0 #6f2424;
+    }
+
+    .card-flower {
+      font-size: 3.6rem;
+      padding: 18px 20px;
+      min-width: 100px;
+      background: #fcf3ed;
+      border-radius: 100px;
+      border: 3px solid #D4AF37;
+      box-shadow: 0 6px 0 #b8942a;
+      cursor: pointer;
+      transition: all 0.1s ease;
+    }
+
+    .card-flower:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #b8942a;
+    }
+
+    .card-flower.caught {
+      opacity: 0.3;
+      transform: scale(0.8);
+      box-shadow: none;
+      pointer-events: none;
+      filter: grayscale(0.6);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .mt-2 { margin-top: 18px; }
+    .mb-1 { margin-bottom: 10px; }
+    .text-center { text-align: center; }
+    .w-100 { width: 100%; }
+
+    .counter {
+      font-size: 1.8rem;
+      background: #f3eae4;
+      padding: 16px 28px;
+      border-radius: 60px;
+      display: inline-block;
+      border: 2px solid #D4AF37;
+    }
+
+    .leaf-btn {
+      background: #D4AF37;
+      color: #FFF8F5;
+      border: 3px solid #b8942a;
+      padding: 18px 22px;
+      border-radius: 60px;
+      font-size: 1.8rem;
+      min-width: 150px;
+      box-shadow: 0 8px 0 #a6832a;
+      transition: all 0.1s ease;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .leaf-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 #a6832a;
+    }
+
+    .leaf-btn.opened {
+      background: #5C1D3A;
+      border-color: #3d1428;
+      box-shadow: 0 8px 0 #2d0f1d;
+    }
+
+    .wish-reveal {
+      font-size: 1.8rem;
+      background: #fff0e6;
+      padding: 12px 24px;
+      border-radius: 60px;
+      border-left: 8px solid #D4AF37;
+    }
+
+    .confetti-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+      overflow: hidden;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      opacity: 0.9;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0.3; }
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 20px 16px; }
+      h1 { font-size: 2.0rem; }
+      h2 { font-size: 1.8rem; }
+      .step p, .step .text-block { font-size: 1.4rem; }
+      .btn { font-size: 1.6rem; padding: 16px 24px; min-width: 160px; }
+      .card { font-size: 1.6rem; padding: 16px 18px; min-width: 100px; }
+      .card-flower { font-size: 2.8rem; padding: 12px 16px; min-width: 80px; }
+      .counter { font-size: 1.5rem; padding: 12px 20px; }
+      .leaf-btn { font-size: 1.5rem; min-width: 120px; }
+    }
+
+    @media (max-width: 480px) {
+      .container { padding: 16px 12px; border-radius: 32px; }
+      h1 { font-size: 1.8rem; }
+      .btn { font-size: 1.4rem; padding: 14px 18px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container" id="app">
+  <!-- Шаг 1 -->
+  <div id="step1" class="step active">
+    <h1>🌷 С днем рождения, любимая мамочка!</h1>
+    <p>АльхамдулиЛлях, что Аллах благословил нашу семью такой прекрасной, доброй и любящей мамой. Сегодня твой особенный день, и мы приготовили для тебя небольшое праздничное путешествие. Нажми на кнопку ниже, чтобы начать!</p>
+    <div class="row"><button class="btn btn-primary" onclick="goStep(2)">Начать квест</button></div>
+  </div>
+
+  <!-- Шаг 2 -->
+  <div id="step2" class="step">
+    <h2>🌸 Шаг 1: Поймай цветы</h2>
+    <p>Мама, поймай на экране все праздничные букеты!</p>
+    <div id="flowerGrid" class="card-grid" style="gap:12px;"></div>
+    <div id="flowerCounter" class="counter text-center">Поймано цветов: 0 из 10</div>
+    <div class="row"><button id="btnStep2" class="btn" disabled onclick="goStep(3)">Продолжить</button></div>
+  </div>
+
+  <!-- Шаг 3 -->
+  <div id="step3" class="step">
+    <h2>🗝️ Шаг 2: Секретное место</h2>
+    <p>Посмотри под кровать</p>
+    <div class="row"><button class="btn btn-primary" onclick="goStep(4)">Продолжить</button></div>
+  </div>
+
+  <!-- Шаг 4 -->
+  <div id="step4" class="step">
+    <h2>🧠 Шаг 3: Минутка мудрости</h2>
+    <p>Какое благое деяние человека является самым лучшим перед Аллахом после своевременного намаза, согласно хадисам?</p>
+    <div id="quizOptions" class="card-grid">
+      <div class="card" onclick="quizAnswer(this, false)">А) Много отдыхать</div>
+      <div class="card" onclick="quizAnswer(this, true)">Б) Благочестие и доброе отношение к родителям</div>
+      <div class="card" onclick="quizAnswer(this, false)">В) Долгие разговоры</div>
+    </div>
+    <div class="row"><button id="btnStep4" class="btn" disabled onclick="goStep(5)">Продолжить</button></div>
+  </div>
+
+  <!-- Шаг 5 -->
+  <div id="step5" class="step">
+    <h2>💖 Шаг 4: Твои главные качества</h2>
+    <p>Нажимай на карточки, чтобы собрать слова, которые лучше всего тебя описывают:</p>
+    <div id="kindWordsGrid" class="card-grid">
+      <div class="card" data-word="1" onclick="selectKindWord(this)">Забота</div>
+      <div class="card" data-word="2" onclick="selectKindWord(this)">Любовь</div>
+      <div class="card" data-word="3" onclick="selectKindWord(this)">Доброта</div>
+      <div class="card" data-word="4" onclick="selectKindWord(this)">Терпение</div>
+      <div class="card" data-word="5" onclick="selectKindWord(this)">Тепло</div>
+      <div class="card" data-word="6" onclick="selectKindWord(this)">Мудрость</div>
+    </div>
+    <div class="row"><button id="btnStep5" class="btn" disabled onclick="goStep(6)">Продолжить</button></div>
+  </div>
+
+  <!-- Шаг 6 -->
+  <div id="step6" class="step">
+    <h2>✨ Шаг 5: Праздничные комплименты</h2>
+    <p>Нажми на кнопку ниже, чтобы открыть приятные слова!</p>
+    <div id="complimentArea" style="min-height:80px; margin: 10px 0;"></div>
+    <button id="complimentBtn" class="btn" onclick="showCompliment()">Открыть комплимент</button>
+    <div class="row"><button id="btnStep6" class="btn" disabled onclick="goStep(7)">Продолжить</button></div>
+  </div>
+
+  <!-- Шаг 7 -->
+  <div id="step7" class="step">
+    <h2>💐 Шаг 6: Праздничный букет</h2>
+    <p>Выбери цветы, чтобы собрать красивый букет для праздника:</p>
+    <div id="bouquetGrid" class="card-grid">
+      <div class="card" onclick="selectBouquet(this)">🌹 Розы</div>
+      <div class="card" onclick="selectBouquet(this)">🌷 Тюльпаны</div>
+      <div class="card" onclick="selectBouquet(this)">🌸 Пионы</div>
+    </div>
+    <div id="bouquetMsg" style="font-size:1.8rem; color:#5C1D3A; background:#f3eae4; padding:18px; border-radius:60px; display:none;">Букет собран для самой лучшей мамы! 💐</div>
+    <div class="row"><button id="btnStep7" class="btn" disabled onclick="goStep(8)">Продолжить</button></div>
+  </div>
+
+  <!-- Шаг 8 -->
+  <div id="step8" class="step">
+    <h2>🍂 Шаг 7: Вырасти пожелания</h2>
+    <p>Нажимай на золотые листочки, чтобы открыть праздничные пожелания для тебя:</p>
+    <div id="leafGrid" class="card-grid">
+      <div class="leaf-btn" data-leaf="1" onclick="openLeaf(this)">Листок 1</div>
+      <div class="leaf-btn" data-leaf="2" onclick="openLeaf(this)">Листок 2</div>
+      <div class="leaf-btn" data-leaf="3" onclick="openLeaf(this)">Листок 3</div>
+      <div class="leaf-btn" data-leaf="4" onclick="openLeaf(this)">Листок 4</div>
+    </div>
+    <div id="leafReveals" class="row" style="gap:12px; flex-wrap:wrap;"></div>
+    <div class="row"><button id="btnStep8" class="btn" disabled onclick="goStep(9)">Продолжить</button></div>
+  </div>
+
+  <!-- Шаг 9 -->
+  <div id="step9" class="step">
+    <h2>🍵 Шаг 8: Рецепт уютного вечера</h2>
+    <p>Давай заварим чай! Выбери любые ароматные травы, которые тебе нравятся:</p>
+    <div id="teaGrid" class="card-grid">
+      <div class="card" onclick="selectTea(this)">Мята 🌿</div>
+      <div class="card" onclick="selectTea(this)">Чабрец 🌱</div>
+      <div class="card" onclick="selectTea(this)">Ромашка 🌼</div>
+      <div class="card" onclick="selectTea(this)">Липа 🍂</div>
+    </div>
+    <div id="teaMsg" style="font-size:1.8rem; background:#f3eae4; padding:14px 24px; border-radius:60px; display:none;">Отличный выбор! Твой идеальный чай готов! ☕</div>
+    <div class="row"><button id="btnStep9" class="btn" disabled onclick="goStep(10)">Продолжить</button></div>
+  </div>
+
+  <!-- Шаг 10 -->
+  <div id="step10" class="step">
+    <h2>🌿 Шаг 9: Финальное секретное место</h2>
+    <p>Посмотри на подоконник в веранде</p>
+    <div class="row"><button class="btn btn-primary" onclick="goStep(11)">Продолжить</button></div>
+  </div>
+
+  <!-- Шаг 11 Финал -->
+  <div id="step11" class="step">
+    <h1>🎉 С днем рождения, дорогая мамочка! Ура!</h1>
+    <p>Мама, ты успешно прошла все шаги квеста! В этот праздничный день мы просим Всевышнего Аллаха даровать тебе крепкое здоровье, непоколебимую веру (иман), душевный покой и долгие годы счастливой жизни в окружении любящей семьи. Пусть каждый твой день будет наполнен радостью, а твоё благородное сердце никогда не знает печали. Пусть Аллах благословит тебя в обоих мирах! Мы тебя очень сильно любим!</p>
+    <div class="row"><button class="btn btn-primary" onclick="restartConfetti()">🎊 Ещё конфетти!</button></div>
+  </div>
+</div>
+
+<div id="confettiContainer" class="confetti-container"></div>
+
+<script>
+  // ----- ПЕРЕКЛЮЧЕНИЕ ШАГОВ -----
+  let currentStep = 1;
+
+  function goStep(num) {
+    document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+    const next = document.getElementById('step'+num);
+    if(next) next.classList.add('active');
+    currentStep = num;
+    if (num === 2) initFlowers();
+    if (num === 11) launchConfetti(150);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ----- ШАГ 2: ЦВЕТЫ -----
+  let flowerCaught = new Set();
+
+  function initFlowers() {
+    const grid = document.getElementById('flowerGrid');
+    if (grid.children.length) return;
+    flowerCaught = new Set();
+    document.getElementById('flowerCounter').innerText = 'Поймано цветов: 0 из 10';
+    document.getElementById('btnStep2').disabled = true;
+
+    const emojis = ['🌸','🌹','💐','🌸','🌹','💐','🌸','🌹','💐','🌸'];
+    for (let i=0; i<10; i++) {
+      const div = document.createElement('div');
+      div.className = 'card-flower';
+      div.dataset.id = i;
+      div.innerText = emojis[i];
+      div.style.fontSize = (3.2 + Math.random()*0.8) + 'rem';
+      div.onclick = function(e) { catchFlower(this); };
+      grid.appendChild(div);
+    }
+  }
+
+  function catchFlower(el) {
+    if (el.classList.contains('caught')) return;
+    el.classList.add('caught');
+    flowerCaught.add(el.dataset.id);
+    document.getElementById('flowerCounter').innerText = `Поймано цветов: ${flowerCaught.size} из 10`;
+    if (flowerCaught.size === 10) {
+      document.getElementById('btnStep2').disabled = false;
+    }
+  }
+
+  // ----- ШАГ 4: ВИКТОРИНА -----
+  let quizDone = false;
+  function quizAnswer(el, correct) {
+    if (quizDone) return;
+    if (correct) {
+      el.classList.add('correct');
+      document.getElementById('btnStep4').disabled = false;
+      quizDone = true;
+    } else {
+      el.classList.add('wrong');
+      setTimeout(() => el.classList.remove('wrong'), 600);
+    }
+  }
+
+  // ----- ШАГ 5: ДОБРЫЕ СЛОВА -----
+  let kindWordsSelected = new Set();
+  function selectKindWord(el) {
+    if (el.classList.contains('selected')) return;
+    el.classList.add('selected');
+    kindWordsSelected.add(el.dataset.word);
+    if (kindWordsSelected.size === 6) {
+      document.getElementById('btnStep5').disabled = false;
+    }
+  }
+
+  // ----- ШАГ 6: КОМПЛИМЕНТЫ -----
+  let complimentIndex = 0;
+  const compliments = [
+    'Самая мудрая и понимающая',
+    'Самая заботливая и нежная',
+    'Самая любимая мамочка на свете!'
+  ];
+
+  function showCompliment() {
+    if (complimentIndex >= compliments.length) return;
+    const area = document.getElementById('complimentArea');
+    const p = document.createElement('div');
+    p.style.cssText = 'font-size:2rem; background:#f3eae4; padding:16px 24px; border-radius:60px; margin:8px 0; border-left:8px solid #D4AF37; animation:fadeIn 0.5s ease;';
+    p.innerText = '✨ ' + compliments[complimentIndex];
+    area.appendChild(p);
+    complimentIndex++;
+    if (complimentIndex === 3) {
+      document.getElementById('complimentBtn').style.display = 'none';
+      document.getElementById('btnStep6').disabled = false;
+    }
+  }
+
+  // ----- ШАГ 7: БУКЕТ -----
+  let bouquetSelected = new Set();
+  function selectBouquet(el) {
+    if (el.classList.contains('selected')) return;
+    el.classList.add('selected');
+    bouquetSelected.add(el.innerText.trim());
+    if (bouquetSelected.size === 3) {
+      document.getElementById('bouquetMsg').style.display = 'block';
+      document.getElementById('btnStep7').disabled = false;
+    }
+  }
+
+  // ----- ШАГ 8: ЛИСТОЧКИ -----
+  let leafOpened = new Set();
+  const leafWishes = {
+    '1': 'Крепкое здоровье',
+    '2': 'Искренний иман',
+    '3': 'Душевный покой',
+    '4': 'Вечная радость'
+  };
+
+  function openLeaf(el) {
+    if (el.classList.contains('opened')) return;
+    const key = el.dataset.leaf;
+    el.classList.add('opened');
+    el.innerText = leafWishes[key];
+    leafOpened.add(key);
+    const revealDiv = document.createElement('div');
+    revealDiv.className = 'wish-reveal';
+    revealDiv.innerText = '🍃 ' + leafWishes[key];
+    document.getElementById('leafReveals').appendChild(revealDiv);
+    if (leafOpened.size === 4) {
+      document.getElementById('btnStep8').disabled = false;
+    }
+  }
+
+  // ----- ШАГ 9: ЧАЙ -----
+  let teaSelected = false;
+  function selectTea(el) {
+    if (teaSelected) return;
+    if (!el.classList.contains('selected')) {
+      el.classList.add('selected');
+      teaSelected = true;
+      document.getElementById('teaMsg').style.display = 'block';
+      document.getElementById('btnStep9').disabled = false;
+    }
+  }
+
+  // ----- КОНФЕТТИ -----
+  function launchConfetti(count = 150) {
+    const container = document.getElementById('confettiContainer');
+    const colors = ['#D4AF37', '#FFD700', '#F4C542', '#B8860B', '#FFF8DC', '#FFE4B5'];
+    for (let i = 0; i < count; i++) {
+      const confetti = document.createElement('div');
+      confetti.className = 'confetti';
+      confetti.style.left = Math.random() * 100 + '%';
+      confetti.style.top = '-10px';
+      confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      confetti.style.width = (8 + Math.random() * 12) + 'px';
+      confetti.style.height = (8 + Math.random() * 12) + 'px';
+      confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      confetti.style.animationDuration = (2 + Math.random() * 3) + 's';
+      confetti.style.animationDelay = (Math.random() * 2) + 's';
+      container.appendChild(confetti);
+      setTimeout(() => confetti.remove(), 6000);
+    }
+  }
+
+  function restartConfetti() {
+    document.getElementById('confettiContainer').innerHTML = '';
+    launchConfetti(180);
+  }
+
+  // Стартовый запуск конфетти на первом экране
+  window.addEventListener('load', () => {
+    setTimeout(() => launchConfetti(120), 400);
+  });
+</script>
+</body>
+                                                                               </html>
